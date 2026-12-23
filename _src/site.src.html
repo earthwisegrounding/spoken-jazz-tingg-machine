@@ -521,6 +521,10 @@ a{color:inherit}
 .viewer .meta em{font-style:normal;color:var(--pink)}
 @media (max-width:1000px){.viewer{display:none}}
 
+/* the endless zoom, below the list; never taller than the window */
+.zoom{width:min(100%,820px,88vh);margin:clamp(40px,7vh,84px) auto 0}
+.zoom video{display:block;width:100%;height:auto;aspect-ratio:1/1;border:1px solid rgba(244,240,230,.2);background:#0d0b0a}
+
 /* ═══════════ THE MACHINE ════════════════════════════════════ */
 .machine-sec{background:#0d0b0a;color:var(--bone);overflow:hidden}
 .machine-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:start}
@@ -1108,6 +1112,15 @@ a{color:inherit}
         <em id="v-r">So What</em>
       </div>
     </aside>
+  </div>
+
+  <!-- the endless zoom: thirteen pictures, each inside the last, looping -->
+  <div class="zoom rise">
+    <video id="zoom" muted loop playsinline disablepictureinpicture
+           preload="none" width="864" height="864" poster="{{ASSET:zoom-poster.jpg}}"
+           aria-label="An endless zoom through thirteen illustrated scenes, each one opening inside the last: a coffee cup, a trumpet bell, an eye, the moon, a pocket watch, a red sun, a Ferris wheel, a speedometer, a typewriter, a glass ball, a camera lens, a headlight &amp; a photograph that leads back to the coffee">
+      <source src="{{ASSET:zoom.mp4}}" type="video/mp4">
+    </video>
   </div>
 </section>
 
@@ -2237,22 +2250,23 @@ var rObs=new IntersectionObserver(function(es){
 document.querySelectorAll(".rise").forEach(function(el){ rObs.observe(el); });
 
 /* ─────────────────────────────────────────────────────────────
-   THE TIME LAPSE — silent, and it only runs while it is on screen,
+   THE TIME LAPSE & THE ENDLESS ZOOM — silent, and it only runs while it is on screen,
    so it costs nothing in battery or bytes further down the page.
    Anyone asking for less motion keeps the poster frame instead;
    racing clouds are exactly what that setting is for.
    ───────────────────────────────────────────────────────────── */
-(function(){
-  var v=document.getElementById("lapse");
-  if(!v||RM) return;
-  v.muted=true;                       /* belt and braces: the file has no audio track */
+["lapse","zoom"].forEach(function(id){
+  var v=document.getElementById(id);
+  if(!v) return;
+  if(RM){ if(id==="zoom") v.controls=true; return; }   /* the zoom can still be started by hand */
+  v.muted=true;                       /* belt and braces: the files have no audio track */
   new IntersectionObserver(function(es){
     es.forEach(function(en){
       if(en.isIntersecting) v.play().catch(function(){});
       else v.pause();
     });
   },{threshold:.15}).observe(v);
-})();
+});
 
 /* number keys jump; ? for the legend */
 window.addEventListener("keydown",function(e){
